@@ -10,7 +10,10 @@ export class AiService {
   #templateModel: TemplateGenerativeModel | null = null;
 
   private getTemplateModel(): TemplateGenerativeModel {
-    throw new Error('Unable to get template model');
+    if (!this.#templateModel) {
+      this.#templateModel = getTemplateGenerativeModel(this.#firebaseService.aiBackend);
+    }
+    return this.#templateModel;
   }
 
   async *generateResponse<T = unknown>(request: TemplateRequest): AsyncGenerator<Partial<T> | undefined> {
@@ -18,20 +21,16 @@ export class AiService {
     yield undefined;
   }
 
-  private parseChunkResponse<T = unknown>(accumulatedText: string): Partial<T> | undefined {
-    try {
-      try {
-        return JSON.parse(accumulatedText) as Partial<T>;
-      } catch (e) {
-        return JSON.parse(jsonrepair(accumulatedText)) as Partial<T>;
-      }
-    } catch (err) {
+  async generateInlineData(request: TemplateRequest): Promise<GenerativeContentBlob | undefined> {
+    const result = await this.getTemplateModel().generateContent(request);
+    const response = result.response;
+
+    const parts = response.inlineDataParts();
+    if (!parts) {
       return undefined;
     }
-  }
 
-  async generateInlineData(request: TemplateRequest): Promise<string> {
-    console.log('Request', request);
-    return Promise.resolve('');
+    const imagePart = parts.find((part) => !!part);
+    return imagePart?.inlineData;
   }
 }
