@@ -21,16 +21,16 @@ export class AiService {
     yield undefined;
   }
 
-  async generateInlineData(request: TemplateRequest): Promise<GenerativeContentBlob | undefined> {
+  async generateInlineData(request: TemplateRequest): Promise<string> {
     const result = await this.getTemplateModel().generateContent(request);
     const response = result.response;
 
     const parts = response.inlineDataParts();
     if (!parts) {
-      return undefined;
+      return '';
     }
 
     const imagePart = parts.find((part) => !!part);
-    return imagePart?.inlineData;
+    return imagePart ? `data:${imagePart.inlineData.mimeType};base64,${imagePart.inlineData.data}` : '';
   }
 }
