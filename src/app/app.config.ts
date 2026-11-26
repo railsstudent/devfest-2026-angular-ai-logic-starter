@@ -13,5 +13,9 @@ export const appConfig: ApplicationConfig = {
   providers: [
     provideBrowserGlobalErrorListeners(),
     provideRouter(routes, withComponentInputBinding(), withAutoCleanupInjectors(), withRouterResources()),
+    provideAppInitializer(async () => {
+      const configService = inject(ConfigService);
+      await configService.initialize();
+    }),
   ],
 };
