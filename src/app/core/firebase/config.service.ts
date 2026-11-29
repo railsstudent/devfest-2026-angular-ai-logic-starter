@@ -2,7 +2,7 @@ import firebaseConfig from '@/public/firebase.config.json';
 import remoteConfigDefault from '@/public/remote-config-defaults.json';
 import { DestroyRef, inject, isDevMode, Service, signal } from '@angular/core';
 import type { AI } from 'firebase/ai';
-import { getAI, GoogleAIBackend } from 'firebase/ai';
+import { getAI, AgentPlatformBackend } from 'firebase/ai';
 import type { FirebaseApp } from 'firebase/app';
 import { initializeApp } from 'firebase/app';
 import { initializeAppCheck, ReCaptchaEnterpriseProvider } from 'firebase/app-check';
@@ -74,7 +74,7 @@ export class ConfigService {
     });
 
     this.#ai = getAI(this.#firebaseApp, {
-      backend: new GoogleAIBackend(),
+      backend: new AgentPlatformBackend('global'),
       useLimitedUseAppCheckTokens: true,
     });
 
