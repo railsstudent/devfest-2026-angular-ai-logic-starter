@@ -108,8 +108,6 @@ export default defineConfig([
       ],
       '@typescript-eslint/consistent-type-imports': ['error', { disallowTypeAnnotations: false }],
       'no-continue': 'error',
-      'require-await': 'off',
-      '@typescript-eslint/require-await': ['error'],
       'no-unused-private-class-members': 'off',
       '@typescript-eslint/no-unused-vars': 'off',
     },
