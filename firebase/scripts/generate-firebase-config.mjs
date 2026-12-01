@@ -17,27 +17,30 @@ const outputPath = path.resolve(__dirname, '../../public/firebase.config.json');
 /**
  * Fetches Firebase Web App SDK configuration dynamically using Firebase CLI.
  */
-async function fetchSdkConfigViaCli(webAppName) {
-  console.log(`Querying Firebase CLI for web app: "${webAppName}"...`);
+async function fetchSdkConfigViaCli() {
+  console.log('Querying Firebase CLI for Web App...');
 
-  // List web apps to locate matching appId
+  // List web apps to locate appId
   const { stdout: listStdout } = await execAsync('npx firebase apps:list WEB --json --project default', {
     cwd: projectRootDir,
   });
 
   const listResponse = JSON.parse(listStdout);
   const apps = listResponse?.result || [];
-  const targetApp = apps.find((app) => app.displayName === webAppName);
 
-  if (!targetApp) {
-    const availableNames = apps.map((app) => `"${app.displayName}"`).join(', ');
+  if (apps.length === 0) {
+    throw new Error('No Web Apps found in this Firebase project. Please create a Web App first.');
+  }
+
+  if (apps.length > 1) {
+    const availableNames = apps.map((app) => `"${app.displayName || app.appId}"`).join(', ');
     throw new Error(
-      `Web app with displayName "${webAppName}" not found in project. Available web apps: [${availableNames || 'none'}]`,
+      `Multiple Web Apps found [${availableNames}]. Please use a single-app project or delete the extra Web App(s).`,
     );
   }
 
-  const { appId } = targetApp;
-  console.log(`Found Web App "${webAppName}" with appId: ${appId}. Fetching SDK configuration...`);
+  const { appId, displayName } = apps[0];
+  console.log(`Found Web App "${displayName || appId}" with appId: ${appId}. Fetching SDK configuration...`);
 
   const { stdout: sdkStdout } = await execAsync(`npx firebase apps:sdkconfig WEB ${appId} --json --project default`, {
     cwd: projectRootDir,
@@ -69,13 +72,8 @@ try {
     process.loadEnvFile(envPath);
     console.log('Success: Loaded .env file');
 
-    const webAppName = process.env.APP_FIREBASE_WEB_APP_NAME;
-    if (!webAppName || webAppName.trim() === '' || webAppName.startsWith('<')) {
-      throw new Error('Missing or placeholder value for APP_FIREBASE_WEB_APP_NAME in .env');
-    }
-
     appCheckDebugToken = process.env.APP_FIREBASE_APPCHECK_DEBUG_TOKEN || '';
-    app = await fetchSdkConfigViaCli(webAppName);
+    app = await fetchSdkConfigViaCli();
   } else {
     // 2. Otherwise: parse process.env.APP_FIREBASE_CONFIG (injected by App Hosting)
     console.log('Warning: .env file does not exist. Using process.env to construct config object');
