@@ -16,8 +16,7 @@
     "lint:fix": "eslint \"src/**/*.{ts,js,mjs}\" --fix",
     "format": "prettier --write \"**/*.{ts,js,mjs,json,html}\"",
     "firebase:emulators:start": "firebase emulators:start --project default",
-    "config:fetch": "node firebase/scripts/get-firebase-remote-config.mjs",
-    "config:generate": "node firebase/scripts/generate-firebase-config.mjs",
+    "config:setup": "node firebase/scripts/generate-firebase-config.mjs && node firebase/scripts/get-firebase-remote-config.mjs",
     "config:pull": "node firebase/scripts/deploy-remote-config.mjs pull",
     "config:push": "node firebase/scripts/deploy-remote-config.mjs push"
   },
