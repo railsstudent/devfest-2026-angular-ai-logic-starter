@@ -1,16 +1,18 @@
 import { inject, Service } from '@angular/core';
-import type { Content, TemplateGenerativeModel, TemplateRequest } from 'firebase/ai';
+import type { Part, TemplateGenerativeModel, TemplateRequest } from 'firebase/ai';
+import { getTemplateGenerativeModel } from 'firebase/ai';
 import { ConfigService } from './config.service';
 
 @Service()
 export class AiService {
-  // eslint-disable-next-line no-unused-private-class-members
-  #configService = inject(ConfigService);
-  // eslint-disable-next-line no-unused-private-class-members
+  #firebaseService = inject(ConfigService);
   #templateModel: TemplateGenerativeModel | null = null;
 
-  // TODO:  implement TemplateGenerativeModel to generate results
-  async generateResponse(request: TemplateRequest): Promise<Content | undefined> {
+  private getTemplateModel(): TemplateGenerativeModel {
+    throw new Error('Unable to get template model');
+  }
+
+  async generateResponse(request: TemplateRequest): Promise<Part | undefined> {
     console.log('Request', request);
     return Promise.resolve(undefined);
   }
