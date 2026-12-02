@@ -1,52 +1,17 @@
-import { exec } from 'node:child_process';
 import * as fs from 'node:fs';
-import * as path from 'node:path';
-import { fileURLToPath } from 'node:url';
-import { promisify } from 'node:util';
+import { FIREBASE_PATHS, getSingleWebApp, runFirebaseCliJson } from './firebase-cli-utils.mjs';
 
-const execAsync = promisify(exec);
-
-const __filename = fileURLToPath(import.meta.url);
-const __dirname = path.dirname(__filename);
-
-const firebaseDir = path.resolve(__dirname, '..');
-const projectRootDir = path.resolve(firebaseDir, '..');
-const envPath = path.resolve(firebaseDir, '.env');
-const outputPath = path.resolve(__dirname, '../../public/firebase.config.json');
+const envPath = FIREBASE_PATHS.envFile;
+const outputPath = FIREBASE_PATHS.firebaseConfigOutput;
 
 /**
  * Fetches Firebase Web App SDK configuration dynamically using Firebase CLI.
  */
 async function fetchSdkConfigViaCli() {
-  console.log('Querying Firebase CLI for Web App...');
-
-  // List web apps to locate appId
-  const { stdout: listStdout } = await execAsync('npx firebase apps:list WEB --json --project default', {
-    cwd: projectRootDir,
-  });
-
-  const listResponse = JSON.parse(listStdout);
-  const apps = listResponse?.result || [];
-
-  if (apps.length === 0) {
-    throw new Error('No Web Apps found in this Firebase project. Please create a Web App first.');
-  }
-
-  if (apps.length > 1) {
-    const availableNames = apps.map((app) => `"${app.displayName || app.appId}"`).join(', ');
-    throw new Error(
-      `Multiple Web Apps found [${availableNames}]. Please use a single-app project or delete the extra Web App(s).`,
-    );
-  }
-
-  const { appId, displayName } = apps[0];
+  const { appId, displayName } = await getSingleWebApp();
   console.log(`Found Web App "${displayName || appId}" with appId: ${appId}. Fetching SDK configuration...`);
 
-  const { stdout: sdkStdout } = await execAsync(`npx firebase apps:sdkconfig WEB ${appId} --json --project default`, {
-    cwd: projectRootDir,
-  });
-
-  const sdkResponse = JSON.parse(sdkStdout);
+  const sdkResponse = await runFirebaseCliJson(['apps:sdkconfig', 'WEB', appId, '--json', '--project', 'default']);
   const sdkConfig = sdkResponse?.result?.sdkConfig;
 
   if (!sdkConfig) {

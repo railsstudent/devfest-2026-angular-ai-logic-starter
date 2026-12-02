@@ -1,17 +1,11 @@
-import { exec } from 'node:child_process';
+import { execFile } from 'node:child_process';
 import * as fs from 'node:fs';
-import * as path from 'node:path';
-import { fileURLToPath } from 'node:url';
 import { promisify } from 'node:util';
+import { FIREBASE_PATHS, runFirebaseCliJson } from './firebase-cli-utils.mjs';
 
-const execAsync = promisify(exec);
+const execFileAsync = promisify(execFile);
 
-const __filename = fileURLToPath(import.meta.url);
-const __dirname = path.dirname(__filename);
-
-const firebaseDir = path.resolve(__dirname, '..');
-const projectRootDir = path.resolve(firebaseDir, '..');
-const templatePath = path.join(firebaseDir, 'remote-config-template.json');
+const { projectRootDir, remoteConfigTemplate: templatePath } = FIREBASE_PATHS;
 
 /**
  * PULL: Fetches the live Remote Config from Firebase Cloud
@@ -20,10 +14,7 @@ const templatePath = path.join(firebaseDir, 'remote-config-template.json');
 async function pullRemoteConfigTemplate() {
   console.log('📥 Pulling active Remote Config template from Firebase Cloud...');
 
-  const { stdout } = await execAsync('npx firebase remoteconfig:get --json --project default', {
-    cwd: projectRootDir,
-  });
-  const response = JSON.parse(stdout);
+  const response = await runFirebaseCliJson(['remoteconfig:get', '--json', '--project', 'default']);
   const liveTemplate = response.result || response;
 
   fs.writeFileSync(templatePath, `${JSON.stringify(liveTemplate, null, 2)}\n`, 'utf-8');
@@ -44,10 +35,7 @@ async function pushRemoteConfigTemplate() {
 
   // 1. Fetch current live config to get up-to-date version metadata
   console.log('🔍 Fetching latest version metadata to avoid 409 conflicts...');
-  const { stdout: liveJson } = await execAsync('npx firebase remoteconfig:get --json --project default', {
-    cwd: projectRootDir,
-  });
-  const response = JSON.parse(liveJson);
+  const response = await runFirebaseCliJson(['remoteconfig:get', '--json', '--project', 'default']);
   const liveTemplate = response.result || response;
 
   // 2. Sync latest version metadata into our local template
@@ -61,9 +49,14 @@ async function pushRemoteConfigTemplate() {
 
   // 3. Deploy the template directly
   console.log('🚀 Deploying template via Firebase CLI...');
-  const { stdout: deployOutput } = await execAsync('npx firebase deploy --only remoteconfig --project default', {
-    cwd: projectRootDir,
-  });
+  const { stdout: deployOutput } = await execFileAsync(
+    'npx',
+    ['firebase', 'deploy', '--only', 'remoteconfig', '--project', 'default'],
+    {
+      cwd: projectRootDir,
+      shell: process.platform === 'win32',
+    },
+  );
   console.log(deployOutput);
   console.log('🎉 Remote Config deployment successfully completed!');
 }
