@@ -17,8 +17,33 @@ export class AiService {
   }
 
   async *generateResponse<T = unknown>(request: TemplateRequest): AsyncGenerator<Partial<T> | undefined> {
-    console.log('Request', request);
+    const result = await this.getTemplateModel().generateContentStream(request);
+
+    let accumulatedText = '';
+    for await (const chunk of result.stream) {
+      accumulatedText = accumulatedText + chunk.text();
+      yield this.parseChunkResponse<T>(accumulatedText);
+    }
+
+    // streaming is 100% completed. Resolve the final Response promise
+    const finalResponse = await result.response;
+    if (finalResponse) {
+      yield this.parseChunkResponse<T>(finalResponse.text());
+    }
+
     yield undefined;
+  }
+
+  private parseChunkResponse<T = unknown>(accumulatedText: string): Partial<T> | undefined {
+    try {
+      try {
+        return JSON.parse(accumulatedText) as Partial<T>;
+      } catch (e) {
+        return JSON.parse(jsonrepair(accumulatedText)) as Partial<T>;
+      }
+    } catch (err) {
+      return undefined;
+    }
   }
 
   async generateInlineData(request: TemplateRequest): Promise<string> {
