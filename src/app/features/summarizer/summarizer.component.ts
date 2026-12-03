@@ -52,17 +52,24 @@ export default class SummarizerComponent {
           this.videoSummary.set(DEFAULT_VIDEO_SUMMARY);
           try {
             const templateId = this.#firebaseService.appConfig().summarizeTemplateId;
-            const result = await this.#aiService.generateResponse({
+            const generator = this.#aiService.generateResponse<VideoSummary>({
               templateId,
               templateVariables: this.summarizerModel(),
             });
 
-            const videoSummary =
-              result && result.type === 'text' ? (JSON.parse(result.text) as VideoSummary) : DEFAULT_VIDEO_SUMMARY;
-            this.videoSummary.set(videoSummary);
+            for await (const update of generator) {
+              if (update) {
+                const videoSummary = update;
+                this.videoSummary.set({
+                  topic: videoSummary.topic || '',
+                  summary: videoSummary.summary || '',
+                  tags: Array.isArray(videoSummary.tags) ? videoSummary.tags : [],
+                });
+              }
+            }
             return undefined;
           } catch (e) {
-            console.log(e);
+            console.error(e);
             this.videoSummary.set(DEFAULT_VIDEO_SUMMARY);
             return { kind: 'serverError', message: 'Failed to submit form' };
           }
