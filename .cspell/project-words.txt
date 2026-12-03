@@ -22,6 +22,7 @@ apphosting
 d'Ivoire
 debugtokens
 devfest
+jsonrepair
 ngsw
 remoteconfig
 sdkconfig

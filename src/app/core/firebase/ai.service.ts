@@ -1,6 +1,7 @@
 import { inject, Service } from '@angular/core';
 import type { Part, TemplateGenerativeModel, TemplateRequest } from 'firebase/ai';
 import { getTemplateGenerativeModel } from 'firebase/ai';
+import { jsonrepair } from 'jsonrepair';
 import { ConfigService } from './config.service';
 
 @Service()
