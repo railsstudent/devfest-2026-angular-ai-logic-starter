@@ -11,7 +11,7 @@
       >
       <select id="country" [formField]="countryForm.country" class="form-input">
         <option value="">---Select a country---</option>
-        @for (c of countries; track c.code) {
+        @for (c of countries(); track c.code) {
           <option [value]="c.name">{{ c.name }}</option>
         }
       </select>

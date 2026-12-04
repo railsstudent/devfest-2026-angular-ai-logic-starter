@@ -1,12 +1,17 @@
 import type { ApplicationConfig } from '@angular/core';
 import { inject, provideAppInitializer, provideBrowserGlobalErrorListeners } from '@angular/core';
-import { provideRouter, withAutoCleanupInjectors, withComponentInputBinding } from '@angular/router';
+import {
+  provideRouter,
+  withAutoCleanupInjectors,
+  withComponentInputBinding,
+  withRouterResources,
+} from '@angular/router';
 import { routes } from './app.routes';
 import { ConfigService } from './core/firebase/config.service';
 
 export const appConfig: ApplicationConfig = {
   providers: [
     provideBrowserGlobalErrorListeners(),
-    provideRouter(routes, withComponentInputBinding(), withAutoCleanupInjectors()),
+    provideRouter(routes, withComponentInputBinding(), withAutoCleanupInjectors(), withRouterResources()),
   ],
 };

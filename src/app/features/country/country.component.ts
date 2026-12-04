@@ -1,8 +1,12 @@
 import { AiService } from '@/core/firebase/ai.service';
 import { ConfigService } from '@/core/firebase/config.service';
-import countryData from '@/public/countries.json';
-import { Component, computed, inject, signal } from '@angular/core';
+import { Component, computed, inject, input, signal } from '@angular/core';
 import { form, FormField, FormRoot, required } from '@angular/forms/signals';
+
+interface CountryData {
+  code: string;
+  name: string;
+}
 
 @Component({
   imports: [FormField, FormRoot],
@@ -10,7 +14,7 @@ import { form, FormField, FormRoot, required } from '@angular/forms/signals';
   templateUrl: './country.component.html',
 })
 export default class CountryComponent {
-  readonly countries = countryData.countries;
+  countries = input<CountryData[]>([]);
   #firebaseService = inject(ConfigService);
   #aiService = inject(AiService);
 
