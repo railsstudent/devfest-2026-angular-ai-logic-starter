@@ -3,12 +3,7 @@ import { ConfigService } from '@/core/firebase/config.service';
 import { Component, computed, inject, signal } from '@angular/core';
 import { form, FormField, FormRoot, pattern, readonly, required } from '@angular/forms/signals';
 import { VideoSummaryComponent } from './video-summary.component';
-
-interface VideoSummary {
-  summary: string;
-  topic?: string;
-  tags: string[];
-}
+import type { VideoSummary } from './video-summary.interface';
 
 const DEFAULT_VIDEO_SUMMARY: VideoSummary = {
   summary: '',
