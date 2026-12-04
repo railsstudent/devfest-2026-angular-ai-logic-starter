@@ -1,7 +1,8 @@
 import { AiService } from '@/core/firebase/ai.service';
 import { ConfigService } from '@/core/firebase/config.service';
-import { Component, inject, signal } from '@angular/core';
+import { Component, computed, inject, signal } from '@angular/core';
 import { form, FormField, FormRoot, pattern, readonly, required } from '@angular/forms/signals';
+import { VideoSummaryComponent } from './video-summary.component';
 
 interface VideoSummary {
   summary: string;
@@ -16,9 +17,8 @@ const DEFAULT_VIDEO_SUMMARY: VideoSummary = {
 };
 
 @Component({
-  imports: [FormField, FormRoot],
+  imports: [FormField, FormRoot, VideoSummaryComponent],
   selector: 'app-summarizer',
-  styleUrl: './summarizer.component.css',
   templateUrl: './summarizer.component.html',
 })
 export default class SummarizerComponent {
@@ -31,6 +31,11 @@ export default class SummarizerComponent {
   });
 
   videoSummary = signal<VideoSummary>(DEFAULT_VIDEO_SUMMARY);
+
+  hasSummary = computed(() => {
+    const summary = this.videoSummary();
+    return !!summary.summary || !!summary.topic || summary.tags.length > 0;
+  });
 
   summarizerForm = form(
     this.summarizerModel,

@@ -36,33 +36,16 @@
     </button>
   </form>
 
-  @let summary = videoSummary();
-  <article aria-label="Video summary">
-    <header class="flex flex-col gap-1.5">
-      <h2 class="text-lg font-semibold text-primary">Video Summary</h2>
-      <p class="text-sm text-secondary">
-        <span class="font-semibold text-primary">Topic:</span>
-        {{ summary.topic || 'N/A' }}
+  @defer (when hasSummary()) {
+    <app-video-summary [videoSummary]="videoSummary()" />
+  } @placeholder {
+    <div
+      class="mt-6 flex min-h-48 flex-col items-center justify-center gap-2 rounded-xl border border-dashed border-surface-border bg-app-bg/40 p-5 text-center"
+    >
+      <p class="text-sm font-medium text-primary">No summary yet</p>
+      <p class="max-w-xs text-xs text-muted">
+        Enter a public YouTube URL above and click Summarize to generate the topic, summary, and tags.
       </p>
-    </header>
-
-    <p class="text-sm sm:text-base text-secondary break-words">
-      {{ summary.summary || 'N/A' }}
-    </p>
-
-    <div class="flex flex-col gap-2 border-t border-surface-border/60 pt-3">
-      <span class="text-xs font-bold text-muted">Tags</span>
-      @if (summary.tags.length > 0) {
-        <ul class="flex flex-wrap gap-2">
-          @for (tag of summary.tags; track tag) {
-            <li
-              class="rounded-full border border-primary-accent/30 bg-primary-indigo/15 px-3 py-1 text-xs font-medium text-primary-accent"
-            >
-              {{ tag }}
-            </li>
-          }
-        </ul>
-      }
     </div>
-  </article>
+  }
 </div>
