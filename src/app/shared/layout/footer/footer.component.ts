@@ -11,5 +11,5 @@ import { Component } from '@angular/core';
 })
 export class FooterComponent {
   copyrightYear = new Date(Date.now()).getFullYear();
-  location = 'Yangon';
+  location = 'George Town';
 }
