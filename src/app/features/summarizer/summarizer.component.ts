@@ -21,7 +21,7 @@ export default class SummarizerComponent {
   #aiService = inject(AiService);
 
   summarizerModel = signal({
-    url: '',
+    url: 'https://www.youtube.com/watch?v=vKJhuW8yaOs',
     mime_type: 'video/mp4',
   });
 
